@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>GCP Sales Dashboard</title>
+  <style>
+    body { font-family: Arial; max-width: 800px; margin: 50px auto; }
+    button { background: #1f77b4; color: white; padding: 10px 20px; border: none; border-radius: 5px; }
+    select { padding: 10px; margin-right: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f2f2f2; }
+  </style>
+</head>
+<body>
+  <h1>🏆 GCP PySpark Sales Dashboard</h1>
+  <p><b>Backend:</b> <a href="https://github.com/paulfelixferns-rgb/fastapi-gcp-etl_v3">FastAPI + PySpark</a></p>
+  
+  <select id="dist">
+    <option value="distA">distA (744K peak)</option>
+    <option value="distB">distB (588K peak)</option>
+  </select>
+  <button onclick="fetchData()">🔄 Get Top 3 Rankings</button>
+  
+  <div id="metrics"></div>
+  <table id="table">
+    <thead><tr><th>Date</th><th>Sales</th><th>Rank</th></tr></thead>
+  </table>
+
+  <script>
+  async function fetchData() {
+    const dist = document.getElementById('dist').value;
+    const res = await fetch(`https://paulfelixferns.pythonanywhere.com/rankings/${dist}?top_n=3`);
+    const data = await res.json();
+    
+    // Metrics
+    const sales = data.rankings.map(r => r.sales);
+    document.getElementById('metrics').innerHTML = `
+      <h3>📊 Metrics</h3>
+      <b>Peak:</b> $${Math.max(...sales).toLocaleString()}<br>
+      <b>Total:</b> $${sales.reduce((a,b)=>a+b,0).toLocaleString()}
+    `;
+    
+    // Table
+    document.getElementById('table').innerHTML = `
+      <thead><tr><th>Date</th><th>Sales</th><th>Rank</th></tr></thead>
+      ${data.rankings.map(r => 
+        `<tr><td>${r.date}</td><td>$${r.sales.toLocaleString()}</td><td>${r.rank}</td></tr>`
+      ).join('')}
+    `;
+  }
+  fetchData(); // Auto-load
+  </script>
+</body>
+</html>
