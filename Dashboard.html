@@ -1,0 +1,30 @@
+
+## **🚀 ALTERNATIVE: DASHBOARD (Pure HTML/JS)**
+
+**Skip Streamlit quota issues - Native PythonAnywhere:**
+
+```python
+# dashboard.html (Upload to Files tab)
+<!DOCTYPE html>
+<html>
+<head><title>GCP Sales Dashboard</title></head>
+<body>
+<h1>🏆 GCP PySpark Sales Dashboard</h1>
+<select id="dist">
+  <option>distA</option>
+  <option>distB</option>
+</select>
+<button onclick="fetchData()">Get Rankings</button>
+<div id="results"></div>
+
+<script>
+async function fetchData() {
+  const dist = document.getElementById('dist').value;
+  const response = await fetch(`/rankings/${dist}?top_n=3`);
+  const data = await response.json();
+  document.getElementById('results').innerHTML = 
+    data.rankings.map(r => `<p>${r.date}: $${r.sales.toLocaleString()} (Rank ${r.rank})</p>`).join('');
+}
+</script>
+</body>
+</html>
